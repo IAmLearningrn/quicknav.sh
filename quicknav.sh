@@ -34,12 +34,12 @@ mark(){
   [[ -z "$1" ]] && { echo  "mark: need key">&2; return 2; }
   local key="$1" ; shift || true
   [[ "$key" = *:* ]] && { echo  "mark: Key Can not Contain ':'">&2; return 2; }
-  local path="$(_qn_abs "${1:-$PWD}")" || return
-  [[ -d $path ]] || { echo  "mark: Not a Directory: $path">&2; return 2; }
+  local _path="$(_qn_abs "${1:-$PWD}")" || return
+  [[ -d $_path ]] || { echo  "mark: Not a Directory: $_path">&2; return 2; }
   mkdir -p -- "$(dirname -- "$DIRMARKS_FILE")"
 
   local existing_key
-  existing_key="$(awk -F : -v p="$path" '$2==p{print $1}' "$DIRMARKS_FILE" 2>/dev/null | head -n1 || true)"
+  existing_key="$(awk -F : -v p="$_path" '$2==p{print $1}' "$DIRMARKS_FILE" 2>/dev/null | head -n1 || true)"
   if [[ -n $existing_key ]] && [[ $existing_key != "$key" ]];then
     echo "mark: path already marked as '$existing_key'">&2
     read -r -p "[ ? ] Update mark?" yn
@@ -51,9 +51,9 @@ mark(){
 
   local tmp; tmp="$(mktemp "${DIRMARKS_FILE}.XXXXXX")" || return 1
   awk -F: -v k="$key" '$1 != k' "$DIRMARKS_FILE" 2>/dev/null > "$tmp" || :
-  printf '%s:%s\n' "$key" "$path" >> "$tmp"
+  printf '%s:%s\n' "$key" "$_path" >> "$tmp"
   mv -- "$tmp" "$DIRMARKS_FILE"
-  echo "Marked $key -> $path"
+  echo "Marked $key -> $_path"
 }
 
 marks(){
